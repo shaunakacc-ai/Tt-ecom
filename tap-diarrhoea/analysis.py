@@ -147,6 +147,49 @@ def main(stage):
     print("\nWrote data/clean/karnataka_clean.csv")
     if stage == "checks":
         return
+    step1_scatter(ka)
+    if stage == "plot":
+        return
+
+
+TAP_LABEL = "Rural households with a tap, 2019 baseline (%)"
+DIA_LABEL = "Children under 5 with diarrhoea in past 2 weeks (%)"
+
+
+def iqr_outliers(df, col):
+    """Outlier rule fixed before looking at any model: beyond 1.5 x IQR from the quartiles."""
+    q1, q3 = df[col].quantile([0.25, 0.75])
+    i = q3 - q1
+    return df.loc[(df[col] < q1 - 1.5 * i) | (df[col] > q3 + 1.5 * i), "district"].tolist()
+
+
+def step1_scatter(ka):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out = sorted(set(iqr_outliers(ka, "taps") + iqr_outliers(ka, "diarrhoea")))
+    label = ["Mysore", "Bangalore"] + [d for d in out if d not in ("Mysore", "Bangalore")]
+    print("\n== Step 1: scatter ==")
+    print("Outliers by the 1.5 x IQR rule:", out or "none")
+    fig, ax = plt.subplots(figsize=(8, 5.5), dpi=150)
+    ax.scatter(ka["taps"], ka["diarrhoea"], s=40, color="#1d2bd8", zorder=3)
+    for _, r in ka[ka["district"].isin(label)].iterrows():
+        ax.annotate(r["district"], (r["taps"], r["diarrhoea"]), xytext=(6, 5),
+                    textcoords="offset points", fontsize=10)
+    ax.set_xlabel(TAP_LABEL)
+    ax.set_ylabel(DIA_LABEL)
+    ax.set_title(f"Karnataka districts (n = {len(ka)}): tap coverage and child diarrhoea")
+    ax.set_xlim(0, 60)
+    ax.set_ylim(0, 12)
+    ax.grid(alpha=0.3)
+    fig.text(0.01, 0.01, "Sources: NFHS-5 district fact sheets (2019-20); Jal Jeevan Mission, "
+             "2019 connections / Dec 2026 rural households. Outlier rule: 1.5 x IQR.",
+             fontsize=7, color="#555")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(OUT / "step1_scatter.png")
+    plt.close(fig)
+    print("Wrote output/step1_scatter.png")
 
 
 if __name__ == "__main__":
