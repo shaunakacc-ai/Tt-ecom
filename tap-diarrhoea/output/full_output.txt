@@ -1,0 +1,172 @@
+== Matching log ==
+RENAMED Bagalkot <- Bagalkote
+RENAMED Bangalore <- Bengaluru Urban
+RENAMED Bangalore Rural <- Bengaluru Rural
+RENAMED Belgaum <- Belagavi
+MERGED Bellary = Ballari + Vijayanagar (households 481786, connections 93549)
+RENAMED Bijapur <- Vijayapura
+RENAMED Chamarajanagar <- Chamarajanagara
+RENAMED Chikmagalur <- Chikkamagaluru
+RENAMED Davanagere <- Davangere
+RENAMED Gulbarga <- Kalaburagi
+RENAMED Mysore <- Mysuru
+RENAMED Shimoga <- Shivamogga
+RENAMED Tumkur <- Tumakuru
+
+== Checks ==
+PASS  Karnataka has 30 districts (found 30)
+PASS  no duplicate districts
+PASS  every district matched in both files
+PASS  no blank values in diarrhoea, sanitation, schooling, taps {'diarrhoea': 0, 'sanitation': 0, 'schooling': 0, 'taps': 0}
+PASS  2019 connections total about 24.5 lakh (found 2,451,220 = 24.51 lakh)
+PASS  all percentages between 0 and 100 (taps range 5.4 to 53.9)
+PASS  Bagalkot: diarrhoea 4.3, sanitation 51.3 (expected 4.3, 51.3)
+PASS  Dharwad: diarrhoea 1.9, sanitation 79.3 (expected 1.9, 79.3)
+PASS  Gulbarga: diarrhoea 9.4, sanitation 36.5 (expected 9.4, 36.5)
+PASS  Dakshina Kannada: diarrhoea 3.9, sanitation 97.1 (expected 3.9, 97.1)
+PASS  diarrhoea on sanitation, 24 districts: slope -0.0890, R2 0.3979, n 24
+
+Wrote data/clean/karnataka_clean.csv
+
+== Step 1: scatter ==
+Outliers by the 1.5 x IQR rule: ['Mandya']
+Wrote output/step1_scatter.png
+
+== Step 2: Karnataka models ==
+
+-- Model A [30 districts]: diarrhoea ~ taps   n = 30
+   Intercept      6.7722  95% CI [4.3879, 9.1566]  p = 0.0000
+   taps          -0.0552  95% CI [-0.1416, 0.0312]  p = 0.2014
+   R2 = 0.0588, adjusted R2 = 0.0252, leave-one-out RMSE = 2.3188
+   Cook's distance > 0.133: Davanagere (0.21), Gadag (0.14)
+
+-- Model B [30 districts]: diarrhoea ~ taps + sanitation   n = 30
+   Intercept     10.6993  95% CI [6.6457, 14.7530]  p = 0.0000
+   taps          -0.0223  95% CI [-0.1035, 0.0588]  p = 0.5773
+   sanitation    -0.0634  95% CI [-0.1075, -0.0193]  p = 0.0065
+   R2 = 0.2962, adjusted R2 = 0.2440, leave-one-out RMSE = 2.0851
+   Cook's distance > 0.133: Yadgir (0.22), Davanagere (0.19)
+PASS  numpy matrix algebra matches Model B [30 districts] to 6 d.p. (largest gap 4.3e-14)
+
+-- Model C [30 districts]: diarrhoea ~ taps_c + taps_c2 + sanitation   n = 30
+   Intercept     10.2166  95% CI [6.4820, 13.9511]  p = 0.0000
+   taps_c        -0.0184  95% CI [-0.1199, 0.0831]  p = 0.7126
+   taps_c2       -0.0006  95% CI [-0.0070, 0.0058]  p = 0.8445
+   sanitation    -0.0635  95% CI [-0.1094, -0.0175]  p = 0.0087
+   R2 = 0.2979, adjusted R2 = 0.2169, leave-one-out RMSE = 2.1849
+   joint F-test on both tap terms (HC3): F = 0.099, p = 0.9061
+   turning point at taps = 9.5%  (maximum), inside the data range 5.4 to 53.9
+   Cook's distance > 0.133: Mandya (0.48), Yadgir (0.18), Davanagere (0.14), Uttara Kannada (0.14)
+PASS  numpy matrix algebra matches Model C [30 districts] to 6 d.p. (largest gap 6.0e-14)
+
+-- Model B [without Bangalore]: diarrhoea ~ taps + sanitation   n = 29
+   Intercept     10.5663  95% CI [6.5427, 14.5899]  p = 0.0000
+   taps          -0.0296  95% CI [-0.1089, 0.0496]  p = 0.4495
+   sanitation    -0.0581  95% CI [-0.1016, -0.0146]  p = 0.0108
+   R2 = 0.2845, adjusted R2 = 0.2295, leave-one-out RMSE = 2.0631
+   Cook's distance > 0.138: Yadgir (0.22), Davanagere (0.19)
+PASS  numpy matrix algebra matches Model B [without Bangalore] to 6 d.p. (largest gap 6.4e-14)
+
+-- Model C [without Bangalore]: diarrhoea ~ taps_c + taps_c2 + sanitation   n = 29
+   Intercept      9.9105  95% CI [6.2392, 13.5819]  p = 0.0000
+   taps_c        -0.0252  95% CI [-0.1199, 0.0695]  p = 0.5884
+   taps_c2       -0.0007  95% CI [-0.0059, 0.0044]  p = 0.7670
+   sanitation    -0.0581  95% CI [-0.1033, -0.0129]  p = 0.0139
+   R2 = 0.2873, adjusted R2 = 0.2018, leave-one-out RMSE = 2.1279
+   joint F-test on both tap terms (HC3): F = 0.237, p = 0.7906
+   turning point at taps = 7.8%  (maximum), inside the data range 5.4 to 53.9
+   Cook's distance > 0.138: Mandya (0.28), Yadgir (0.18), Davanagere (0.14)
+PASS  numpy matrix algebra matches Model C [without Bangalore] to 6 d.p. (largest gap 4.3e-14)
+
+-- Model B-school [30 districts]: diarrhoea ~ taps + schooling   n = 30
+   Intercept     10.9512  95% CI [6.0015, 15.9008]  p = 0.0001
+   taps          -0.0364  95% CI [-0.1194, 0.0465]  p = 0.3758
+   schooling     -0.0969  95% CI [-0.1835, -0.0104]  p = 0.0295
+   R2 = 0.2132, adjusted R2 = 0.1549, leave-one-out RMSE = 2.1931
+   Cook's distance > 0.133: Yadgir (0.24), Davanagere (0.15)
+
+== Decision rule (fixed in advance) ==
+  NOT met  squared term p < 0.05 (p = 0.8445)
+  NOT met  adjusted R2 beats Model B (0.2169 vs 0.2440)
+  NOT met  leave-one-out error lower than Model B (2.1849 vs 2.0851)
+  NOT met  survives without Bangalore (p = 0.7670, same sign: True)
+  => report the straight line; no good evidence of a curve
+
+Mysore: actual 3.0, Model B predicts 4.67, difference -1.67 (size of miss ranks 10 of 30; residual SD 1.98)
+
+== Step 3: phase 1 districts ==
+Fieldwork ending after 30 Jan 2020 (stated end of phase 1): Andaman and Nicobar Island (02 Feb 2020); Bihar (02 Feb 2020)
+PASS  no state's fieldwork ran past February 2020
+PASS  survey dates found for every state
+NFHS-5 districts: 341. identical 243, renamed 54, merged 24, dropped 20
+  MERGED  Andhra Pradesh: Anantapur = Ananthapuramu + Sri Sathya Sai
+  MERGED  Andhra Pradesh: Kurnool = Kurnool + Nandyal
+  MERGED  Assam: Baksa = Baksa + Tamulpur
+  MERGED  Assam: Barpeta = Barpeta + Bajali
+  MERGED  Karnataka: Bellary = Ballari + Vijayanagar
+  MERGED  Manipur: Chandel = Chandel + Tengnoupal
+  MERGED  Manipur: Churachandpur = Churachandpur + Pherzawl
+  MERGED  Manipur: Imphal East = Imphal East + Jiribam
+  MERGED  Manipur: Senapati = Senapati + Kangpokpi
+  MERGED  Manipur: Tamenglong = Tamenglong + Noney
+  MERGED  Manipur: Thoubal = Thoubal + Kakching
+  MERGED  Manipur: Ukhrul = Ukhrul + Kamjong
+  MERGED  Meghalaya: West Khasi Hills = West Khasi Hills + Eastern West Khasi Hills
+  MERGED  Mizoram: Lunglei = Lunglei + Hnahthial
+  MERGED  Nagaland: Dimapur = Dimapur + CHUMOUKEDIMA + NIULAND
+  MERGED  Nagaland: Kohima = Kohima + TSEMINYU
+  MERGED  Nagaland: Tuensang = Tuensang + NOKLAK + SHAMATOR
+  MERGED  Sikkim: East District = Gangtok + Pakyong
+  MERGED  Sikkim: West District = Gyalshing + Soreng
+  MERGED  Telangana: Jayashankar Bhupalapally = Jayashankar Bhupalapally + Mulugu
+  MERGED  Telangana: Mahabubnagar = Mahabubnagar + Narayanpet
+  MERGED  West Bengal: Darjeeling = Darjeeling + Kalimpong
+  MERGED  West Bengal: Jalpaiguri = Jalpaiguri + Alipurduar
+  MERGED  West Bengal: Paschim Medinipur = Paschim Medinipur + Jhargram
+  DROPPED Andhra Pradesh: Chittoor (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: East Godavari (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Guntur (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Krishna (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Prakasam (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Sri Potti Sriramulu Nellore (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Srikakulam (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Visakhapatnam (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Vizianagaram (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: West Godavari (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Andhra Pradesh: Y.S.R. (2022 redraw: could not confirm it rebuilds exactly from whole new districts)
+  DROPPED Maharashtra: Mumbai (city district, no rural households in the tap data)
+  DROPPED Maharashtra: Mumbai Suburban (city district, no rural households in the tap data)
+  DROPPED Mizoram: Aizawl (Saitual was taken from both Aizawl and Champhai)
+  DROPPED Mizoram: Champhai (Saitual was taken from both Aizawl and Champhai)
+  DROPPED Mizoram: Serchhip (one source lists it as a second parent of Khawzawl)
+  DROPPED Telangana: Hyderabad (city district, no rural households in the tap data)
+  DROPPED Telangana: Warangal Rural (2021 change swapped areas between the two Warangal districts)
+  DROPPED Telangana: Warangal Urban (2021 change swapped areas between the two Warangal districts)
+  DROPPED West Bengal: Kolkata (city district, no rural households in the tap data)
+  Tap-data districts left unused: Alluri Sitharama Raju, Anakapalli, Annamayya, Bapatla, Chittoor, Dr. B.R. Ambedkar Konaseema, East Godavari, Eluru, Guntur, Kakinada, Krishna, Ntr, Palnadu, Parvathipuram Manyam, Prakasam, Sri Potti Sriramulu Nellore, Srikakulam, Tirupati, Visakhapatnam, Vizianagaram, West Godavari, Y.S.R., Aizawl, Champhai, Khawzawl, Saitual, Serchhip, Hanumakonda, Warangal
+PASS  no blanks; all between 0 and 100
+PASS  Karnataka rows identical to Step 2
+  Zero taps in 2019: Dadra & Nagar Haveli, Daman, Diu
+  100% taps in 2019: Gandhinagar
+
+-- Model B [phase 1, state fixed effects]   n = 321, states = 21
+   taps         -0.00040  95% CI [-0.02989, 0.02910]  p = 0.9780
+   sanitation   -0.12318  95% CI [-0.19171, -0.05464]  p = 0.0013
+   R2 = 0.3686, adjusted R2 = 0.3220 (both include the state effects), leave-one-out RMSE = 3.9960
+   Cook's distance > 0.0125 (9 districts): Supaul, Bihar (0.057); Kargil, Ladakh (0.031); Leh (Ladakh), Ladakh (0.031); Madhubani, Bihar (0.024); Khowai, Tripura (0.017); Sitamarhi, Bihar (0.016); Saiha, Mizoram (0.015); Hamirpur, Himachal Pradesh (0.015); Jamui, Bihar (0.013)
+PASS  numpy matrix algebra matches Model B [phase 1] to 6 d.p. (largest gap 3.6e-15)
+
+-- Model C [phase 1, state fixed effects]   n = 321, states = 21
+   taps_c        0.01268  95% CI [-0.01679, 0.04215]  p = 0.3802
+   taps_c2      -0.00034  95% CI [-0.00096, 0.00028]  p = 0.2690
+   sanitation   -0.12299  95% CI [-0.19097, -0.05502]  p = 0.0012
+   R2 = 0.3694, adjusted R2 = 0.3206 (both include the state effects), leave-one-out RMSE = 4.0082
+   joint F-test on both tap terms (clustered): F = 0.674, p = 0.5210
+   turning point at taps = 41.7% (maximum), inside the data range 0.0 to 100.0
+   Cook's distance > 0.0125 (10 districts): Supaul, Bihar (0.055); Gandhinagar, Gujarat (0.033); Kargil, Ladakh (0.028); Leh (Ladakh), Ladakh (0.028); Madhubani, Bihar (0.023); Khowai, Tripura (0.016); Saiha, Mizoram (0.016); Nizamabad, Telangana (0.016); Sitamarhi, Bihar (0.015); Hamirpur, Himachal Pradesh (0.014)
+PASS  numpy matrix algebra matches Model C [phase 1] to 6 d.p. (largest gap 1.1e-14)
+
+   Curve tests on phase 1: squared term p = 0.2690; adjusted R2 0.3206 vs 0.3220; leave-one-out 4.0082 vs 3.9960
+
+Wrote output/final_scatter.png
+Wrote results.md

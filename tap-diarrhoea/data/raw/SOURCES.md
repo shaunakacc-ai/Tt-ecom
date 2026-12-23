@@ -20,3 +20,10 @@ Indicators used (exact names in the NFHS file):
 - `9. Population living in households that use an improved sanitation facility2 (%)`
 - `15. Women with 10 or more years of schooling (%)`
 - Column `NFHS-5` only; `NFHS-4` is ignored.
+
+## Looked up by web search on 2026-12-23 (search summaries; the pages themselves were blocked from this session)
+
+- **Baseline date.** The dashboard project's notes call `Connections_2019` the 1 April 2019 baseline. A government release (https://pib.gov.in/PressReleasePage.aspx?PRID=1767489) gives 24.51 lakh Karnataka households (25.03%) with taps on 15 August 2019, the same total as this file. The match is for the state total only.
+- **Household totals.** The same release used 97.92 lakh rural households in Karnataka (October 2021). This file has 101.06 lakh (December 2026).
+- **Survey dates.** `data/survey_dates.csv`. Phase 1 as a whole: 17 June 2019 to 30 January 2020 (https://rchiips.org/NFHS/about.shtml). Most state dates come from PARI library summaries (https://ruralindiaonline.org), not the original reports.
+- **District splits.** Manipur, Nagaland, Meghalaya, Sikkim, West Bengal, Assam, Mizoram, Telangana, and Anantapur and Kurnool in Andhra Pradesh: parents confirmed by news reports, government notices or Wikipedia. The one exception is Noklak (from Tuensang), where support was a single search summary.
